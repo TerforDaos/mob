@@ -1,0 +1,219 @@
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MainApp());
+}
+
+// Главное приложение с именованными маршрутами
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Лабораторные работы',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(useMaterial3: true),
+      initialRoute: '/profile',
+      routes: {
+        '/profile': (context) => const UserProfileScreen(),
+        '/screenB': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments as String?;
+          return ScreenB(data: args);
+        },
+        '/screenC': (context) {
+          final args = ModalRoute.of(context)?.settings.arguments as String?;
+          return ScreenC(data: args);
+        },
+      },
+    );
+  }
+}
+
+class UserProfileScreen extends StatelessWidget {
+  const UserProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Профиль пользователя')),
+      body: SingleChildScrollView(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(height: 24),
+            CircleAvatar(
+              radius: 60,
+              backgroundColor: Colors.grey[200]),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue[50],
+                border: Border.all(color: Colors.blue, width: 2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Ильяс',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue[900],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Разработчик ПО',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.blue[700],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'ilyas@example.com\n+7 (999) 123-45-67 СПБ, Россия',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey[800],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    print('Кнопка "Редактировать профиль" нажата');
+                  },
+                  child: const Text('Редактировать профиль'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            // Кнопки для перехода к лабораторной №2
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/screenB',
+                      arguments: 'Переход из профиля (Named Route)',
+                    );
+                  },
+                  icon: const Icon(Icons.arrow_forward),
+                  label: const Text('К экрану B'),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ScreenB(data: 'Переход через MaterialPageRoute'),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.swap_horiz),
+                  label: const Text('К экрану B (push)'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ========================
+// ЛАБОРАТОРНАЯ №2: Экраны
+// ========================
+
+class ScreenB extends StatelessWidget {
+  final String? data;
+
+  const ScreenB({super.key, this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Экран B')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              data ?? 'Данные не получены',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/screenC',
+                      arguments: 'Привет из Screen B через Named Route!',
+                    );
+                  },
+                  child: const Text('→ Screen C'),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Назад'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ScreenC extends StatelessWidget {
+  final String? data;
+
+  const ScreenC({super.key, this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Экран C')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              data ?? 'Данные не переданы',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18, color: Colors.purple),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('← Назад'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
